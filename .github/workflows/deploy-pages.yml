@@ -35,7 +35,9 @@ jobs:
         run: npm ci
 
       - name: Build React app for GitHub Pages
-        run: npm run build
+        run: |
+          npm run build
+          cp dist/index.html dist/404.html
         env:
           VITE_BASE_PATH: /EmailCreationTool/
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
