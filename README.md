@@ -91,3 +91,15 @@ For hot-reload development, run `start-dev.bat` (FastAPI on `:8000` + Vite on `:
 cd backend
 ..\.venv\Scripts\python.exe -m pytest -v
 ```
+
+---
+
+## Public Cloud Deployment (Full-Stack)
+
+Because this application runs a **Python FastAPI** backend and **SQLite** database (rather than static HTML/JS alone), GitHub Pages cannot execute the backend. To get a live public HTTPS link directly from this GitHub repository:
+
+1. **One-Click Free Deploy on Render (Docker):**  
+   Open https://render.com/deploy?repo=https://github.com/ShaheryarAkbar/EmailCreationTool, sign in with your GitHub account, and click **Apply** (`render.yaml` + `Dockerfile` are already configured).  
+   *Note:* Render's free tier sleeps after inactivity and uses ephemeral container storage unless you attach a persistent disk—export your CSV/Excel backups regularly if using free cloud hosting.
+2. **Public Tunnel to Local Windows Vault:**  
+   Run `start.bat` locally and run `cloudflared tunnel --url http://127.0.0.1:8000` to keep your SQLite database on your own PC while getting a live HTTPS URL.

@@ -73,8 +73,13 @@ class CipherVault:
     """Authenticated symmetric encryption (Fernet AES-128-CBC + HMAC-SHA256)."""
 
     def __init__(self, key: str):
-        raw_key = key.encode("ascii") if isinstance(key, str) else key
-        self._fernet = Fernet(raw_key)
+        raw_key = key.encode("utf-8") if isinstance(key, str) else key
+        try:
+            self._fernet = Fernet(raw_key)
+        except Exception:
+            # Allow arbitrary passphrases/platform-generated secrets (e.g. Render generateValue)
+            derived = base64.urlsafe_b64encode(hashlib.sha256(raw_key).digest())
+            self._fernet = Fernet(derived)
 
     def encrypt(self, plaintext: str) -> str:
         if plaintext is None:

@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: bulkmail-number-vault
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_HOST
+        value: 0.0.0.0
+      - key: APP_ENCRYPTION_KEY
+        generateValue: true
+      - key: APP_JWT_SECRET
+        generateValue: true
