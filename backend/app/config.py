@@ -53,7 +53,11 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 720
 
-    cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:8000,http://localhost:8000"
+    cors_origins: str = (
+        "http://127.0.0.1:5173,http://localhost:5173,"
+        "http://127.0.0.1:8000,http://localhost:8000,"
+        "https://shaheryarakbar.github.io"
+    )
 
     def ensure_paths_and_secrets(self) -> None:
         self.data_dir = Path(self.data_dir)

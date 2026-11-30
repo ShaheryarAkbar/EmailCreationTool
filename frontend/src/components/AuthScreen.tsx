@@ -1,18 +1,33 @@
 import React, { useState } from "react";
-import { Lock, ShieldCheck, KeyRound } from "lucide-react";
-import { api, setStoredToken } from "../api/client";
+import { Lock, ShieldCheck, KeyRound, Server } from "lucide-react";
+import { api, getApiBaseUrl, isRemoteStaticHost, setApiBaseUrl, setStoredToken } from "../api/client";
 
 interface AuthScreenProps {
   setupRequired: boolean;
+  backendReachable: boolean;
+  onRetryConnection: () => void;
   onAuthenticated: (username: string) => void;
 }
 
-export const AuthScreen: React.FC<AuthScreenProps> = ({ setupRequired, onAuthenticated }) => {
+export const AuthScreen: React.FC<AuthScreenProps> = ({
+  setupRequired,
+  backendReachable,
+  onRetryConnection,
+  onAuthenticated,
+}) => {
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [apiUrl, setApiUrl] = useState(getApiBaseUrl() || "http://127.0.0.1:8000");
+  const [showServerConfig, setShowServerConfig] = useState(!backendReachable || isRemoteStaticHost());
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const handleSaveBackend = () => {
+    setApiBaseUrl(apiUrl);
+    setError(null);
+    onRetryConnection();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,6 +68,40 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ setupRequired, onAuthent
             </p>
           </div>
         </div>
+
+        {!backendReachable && (
+          <div className="mb-4 rounded-lg bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 text-xs text-amber-200 space-y-1">
+            <div className="font-semibold">Backend API not connected</div>
+            <div>
+              Start your local Python backend (<code className="text-amber-100">start.bat</code>) or enter your Render Python backend URL below.
+            </div>
+          </div>
+        )}
+
+        {(showServerConfig || !backendReachable) && (
+          <div className="mb-4 rounded-lg bg-slate-950 border border-slate-800 p-3 space-y-2">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+              <Server className="w-3.5 h-3.5 text-indigo-400" />
+              Backend API URL
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={apiUrl}
+                onChange={(e) => setApiUrl(e.target.value)}
+                placeholder="https://your-backend.onrender.com"
+                className="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                type="button"
+                onClick={handleSaveBackend}
+                className="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 text-xs font-medium text-white"
+              >
+                Connect
+              </button>
+            </div>
+          </div>
+        )}
 
         {error && (
           <div className="mb-4 rounded-lg bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-sm text-rose-300">
@@ -106,7 +155,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ setupRequired, onAuthent
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !backendReachable}
             className="w-full flex items-center justify-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-4 py-2.5 text-sm font-medium text-white transition"
           >
             <KeyRound className="w-4 h-4" />
@@ -114,8 +163,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ setupRequired, onAuthent
           </button>
         </form>
 
-        <div className="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-500 leading-relaxed">
-          All mailbox passwords are encrypted at rest with Fernet (AES-128-CBC + HMAC) in local SQLite (`data/vault.db`) and never printed to server logs.
+        <div className="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-500">
+          <span>Fernet-encrypted SQLite vault</span>
+          {!showServerConfig && (
+            <button
+              type="button"
+              onClick={() => setShowServerConfig(true)}
+              className="text-indigo-400 hover:text-indigo-300"
+            >
+              Change API URL
+            </button>
+          )}
         </div>
       </div>
     </div>

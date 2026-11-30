@@ -11,6 +11,33 @@ import type {
 } from "../types";
 
 const TOKEN_STORAGE_KEY = "bm_vault_session_token";
+const API_BASE_STORAGE_KEY = "bm_vault_api_base_url";
+
+export function isRemoteStaticHost(): boolean {
+  return typeof window !== "undefined" && window.location.hostname.endsWith("github.io");
+}
+
+export function getApiBaseUrl(): string {
+  const envUrl = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+  if (typeof window !== "undefined") {
+    const saved = (localStorage.getItem(API_BASE_STORAGE_KEY) || "").trim().replace(/\/+$/, "");
+    if (saved) return saved;
+    if (envUrl) return envUrl;
+    if (isRemoteStaticHost()) {
+      return "http://127.0.0.1:8000";
+    }
+  }
+  return envUrl;
+}
+
+export function setApiBaseUrl(url: string): void {
+  const cleaned = url.trim().replace(/\/+$/, "");
+  if (cleaned) {
+    localStorage.setItem(API_BASE_STORAGE_KEY, cleaned);
+  } else {
+    localStorage.removeItem(API_BASE_STORAGE_KEY);
+  }
+}
 
 export function getStoredToken(): string | null {
   return sessionStorage.getItem(TOKEN_STORAGE_KEY);
@@ -34,7 +61,7 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(path, { ...init, headers });
+  const res = await fetch(`${getApiBaseUrl()}${path}`, { ...init, headers });
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;
     try {
@@ -124,7 +151,7 @@ export const api = {
     if (params.status && params.status !== "all") qs.set("status", params.status);
     if (params.provider && params.provider !== "all") qs.set("provider", params.provider);
 
-    const res = await fetch(`/api/records/export?${qs.toString()}`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/records/export?${qs.toString()}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) {

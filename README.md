@@ -94,12 +94,14 @@ cd backend
 
 ---
 
-## Public Cloud Deployment (Full-Stack)
+## GitHub Pages + Native Python Backend (No Docker)
 
-Because this application runs a **Python FastAPI** backend and **SQLite** database (rather than static HTML/JS alone), GitHub Pages cannot execute the backend. To get a live public HTTPS link directly from this GitHub repository:
-
-1. **One-Click Free Deploy on Render (Docker):**  
-   Open https://render.com/deploy?repo=https://github.com/ShaheryarAkbar/EmailCreationTool, sign in with your GitHub account, and click **Apply** (`render.yaml` + `Dockerfile` are already configured).  
-   *Note:* Render's free tier sleeps after inactivity and uses ephemeral container storage unless you attach a persistent disk—export your CSV/Excel backups regularly if using free cloud hosting.
-2. **Public Tunnel to Local Windows Vault:**  
-   Run `start.bat` locally and run `cloudflared tunnel --url http://127.0.0.1:8000` to keep your SQLite database on your own PC while getting a live HTTPS URL.
+1. **React Frontend on GitHub Pages (`https://shaheryarakbar.github.io/EmailCreationTool/`):**  
+   A GitHub Actions workflow ([deploy-pages.yml](.github/workflows/deploy-pages.yml)) automatically builds and deploys `frontend/` to GitHub Pages.  
+   In your repository on GitHub, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+2. **Python FastAPI Backend on Render (Native Python, No Docker):**  
+   Open https://render.com/deploy?repo=https://github.com/ShaheryarAkbar/EmailCreationTool, sign in with GitHub, and click **Apply** (`render.yaml` uses `runtime: python` directly).  
+   Once Render gives you your backend URL (e.g. `https://bulkmail-number-vault.onrender.com`), enter it in the **Backend API URL** box on the GitHub Pages login screen (or set `VITE_API_BASE_URL` in GitHub Repo **Settings → Secrets and variables → Actions → Variables**).
+   *Note:* Render's free tier sleeps after inactivity and uses ephemeral container storage unless you attach a persistent disk—export CSV/Excel backups regularly.
+3. **Or Connect GitHub Pages to Your Local Windows Server:**  
+   Run `start.bat` locally (`http://127.0.0.1:8000`) and keep the default `http://127.0.0.1:8000` API URL on your GitHub Pages UI.

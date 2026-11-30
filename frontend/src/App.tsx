@@ -26,6 +26,7 @@ const EMPTY_STATS: RecordStats = {
 
 export default function App() {
   const [auth, setAuth] = useState<AuthStatus | null>(null);
+  const [backendReachable, setBackendReachable] = useState(true);
   const [records, setRecords] = useState<PhoneEmailRecord[]>([]);
   const [stats, setStats] = useState<RecordStats>(EMPTY_STATS);
   const [totalFiltered, setTotalFiltered] = useState(0);
@@ -43,8 +44,10 @@ export default function App() {
   const checkAuth = useCallback(async () => {
     try {
       const status = await api.authStatus();
+      setBackendReachable(true);
       setAuth(status);
     } catch {
+      setBackendReachable(false);
       setAuth({ setup_required: false, authenticated: false });
     }
   }, []);
@@ -117,6 +120,8 @@ export default function App() {
     return (
       <AuthScreen
         setupRequired={auth.setup_required}
+        backendReachable={backendReachable}
+        onRetryConnection={checkAuth}
         onAuthenticated={(username) =>
           setAuth({ setup_required: false, authenticated: true, username })
         }
