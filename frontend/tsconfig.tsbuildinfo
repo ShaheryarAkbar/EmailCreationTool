@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/api/client.ts","./src/components/authscreen.tsx","./src/components/importpanel.tsx","./src/components/inboxmodal.tsx","./src/components/providersettingsmodal.tsx","./src/components/provisionmodal.tsx","./src/components/recordstable.tsx","./src/components/statscards.tsx","./src/types/index.ts"],"version":"5.9.3"}
