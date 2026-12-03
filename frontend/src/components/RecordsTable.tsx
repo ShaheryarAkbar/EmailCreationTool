@@ -234,164 +234,179 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
         </div>
       </div>
 
-      {/* Mobile & Small-Tablet Native Card View (< md) */}
-      <div className="md:hidden divide-y divide-slate-800/80">
+      {/* Mobile & Tablet Card View (< lg: 0px to 1023px) */}
+      <div className="lg:hidden p-3 sm:p-4">
         {records.length === 0 ? (
           <div className="py-12 px-4 text-center text-sm text-slate-400">
-            No records match your filters. Tap <strong>Add</strong> below to upload a TXT/CSV or enter a USA number.
+            No records match your filters. Use <strong>Add Numbers</strong> to upload a TXT/CSV or enter a USA number.
           </div>
         ) : (
-          records.map((rec) => {
-            const revealed = Boolean(revealedIds[rec.id]);
-            const fullCreds = buildFullCreds(rec);
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {records.map((rec) => {
+              const revealed = Boolean(revealedIds[rec.id]);
+              const fullCreds = buildFullCreds(rec);
 
-            return (
-              <div key={rec.id} className="p-4 space-y-3 bg-slate-900/40">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="font-mono text-sm font-semibold text-white">{rec.phone_number}</div>
-                    <div className="flex flex-wrap items-center gap-2 mt-1">
-                      {rec.provider && <span className="text-[11px] text-slate-500">{rec.provider}</span>}
-                      {rec.sms_inbox_url && (
-                        <a
-                          href={rec.sms_inbox_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300"
-                        >
-                          <ExternalLink className="w-3 h-3" />
-                          SMS Inbox
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                  {renderStatusBadge(rec)}
-                </div>
-
-                {rec.email_address ? (
-                  <div className="space-y-2 rounded-xl bg-slate-950/80 border border-slate-800 p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-[10px] uppercase tracking-wider text-slate-500">Email Address</div>
-                        <div className="font-mono text-xs text-slate-100 break-all">{rec.email_address}</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => copyText(`email-${rec.id}`, rec.email_address!)}
-                        className="shrink-0 h-9 w-9 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95"
-                        title="Copy email"
-                      >
-                        {copiedKey === `email-${rec.id}` ? (
-                          <Check className="w-4 h-4 text-emerald-400" />
-                        ) : (
-                          <Copy className="w-4 h-4" />
-                        )}
-                      </button>
-                    </div>
-
-                    {rec.password && (
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                        <div className="min-w-0">
-                          <div className="text-[10px] uppercase tracking-wider text-slate-500">Password</div>
-                          <div className="font-mono text-xs text-slate-100 break-all">
-                            {revealed ? rec.password : "••••••••••••••"}
-                          </div>
+              return (
+                <div
+                  key={rec.id}
+                  className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/50 p-3.5 sm:p-4 space-y-3 flex flex-col justify-between"
+                >
+                  <div className="space-y-3 min-w-0">
+                    <div className="flex items-start justify-between gap-2 min-w-0">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-mono text-sm font-semibold text-white break-words [overflow-wrap:anywhere]">
+                          {rec.phone_number}
                         </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                          {rec.provider && (
+                            <span className="text-[11px] text-slate-500 break-words">{rec.provider}</span>
+                          )}
+                          {rec.sms_inbox_url && (
+                            <a
+                              href={rec.sms_inbox_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 break-all"
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              SMS Inbox
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <div className="shrink-0">{renderStatusBadge(rec)}</div>
+                    </div>
+
+                    {rec.email_address ? (
+                      <div className="space-y-2 rounded-xl bg-slate-900/90 border border-slate-800 p-3 min-w-0">
+                        <div className="flex items-start justify-between gap-2 min-w-0">
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[10px] uppercase tracking-wider text-slate-500">Email Address</div>
+                            <div className="font-mono text-xs text-slate-100 break-words [overflow-wrap:anywhere] mt-0.5">
+                              {rec.email_address}
+                            </div>
+                          </div>
                           <button
                             type="button"
-                            onClick={() => toggleReveal(rec.id)}
-                            className="h-9 w-9 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95"
-                            title={revealed ? "Hide password" : "Reveal password"}
+                            onClick={() => copyText(`email-${rec.id}`, rec.email_address!)}
+                            className="shrink-0 h-9 w-9 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95"
+                            title="Copy email"
                           >
-                            {revealed ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => copyText(`pw-${rec.id}`, rec.password!)}
-                            className="h-9 w-9 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95"
-                            title="Copy password"
-                          >
-                            {copiedKey === `pw-${rec.id}` ? (
+                            {copiedKey === `email-${rec.id}` ? (
                               <Check className="w-4 h-4 text-emerald-400" />
                             ) : (
                               <Copy className="w-4 h-4" />
                             )}
                           </button>
                         </div>
+
+                        {rec.password && (
+                          <div className="flex items-start justify-between gap-2 pt-2 border-t border-slate-800/80 min-w-0">
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[10px] uppercase tracking-wider text-slate-500">Password</div>
+                              <div className="font-mono text-xs text-slate-100 break-words [overflow-wrap:anywhere] mt-0.5">
+                                {revealed ? rec.password : "••••••••••••••"}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => toggleReveal(rec.id)}
+                                className="h-9 w-9 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95"
+                                title={revealed ? "Hide password" : "Reveal password"}
+                              >
+                                {revealed ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => copyText(`pw-${rec.id}`, rec.password!)}
+                                className="h-9 w-9 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95"
+                                title="Copy password"
+                              >
+                                {copiedKey === `pw-${rec.id}` ? (
+                                  <Check className="w-4 h-4 text-emerald-400" />
+                                ) : (
+                                  <Copy className="w-4 h-4" />
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="rounded-lg bg-slate-900/60 border border-slate-800/70 px-3 py-2 text-xs text-slate-500 italic">
+                        Mailbox not provisioned yet
+                      </div>
+                    )}
+
+                    {rec.error_message && (
+                      <div className="rounded-lg bg-rose-500/10 border border-rose-500/20 px-3 py-2 text-[11px] text-rose-300 break-words [overflow-wrap:anywhere]">
+                        {rec.error_message}
+                      </div>
+                    )}
+
+                    {rec.verification_note && rec.status === "completed" && (
+                      <div className="text-[11px] text-slate-400 break-words [overflow-wrap:anywhere]">
+                        {rec.verification_note}
                       </div>
                     )}
                   </div>
-                ) : (
-                  <div className="rounded-lg bg-slate-950/50 border border-slate-800/70 px-3 py-2 text-xs text-slate-500 italic">
-                    Mailbox not provisioned yet
-                  </div>
-                )}
 
-                {rec.error_message && (
-                  <div className="rounded-lg bg-rose-500/10 border border-rose-500/20 px-3 py-2 text-[11px] text-rose-300 break-words">
-                    {rec.error_message}
-                  </div>
-                )}
-
-                {rec.verification_note && rec.status === "completed" && (
-                  <div className="text-[11px] text-slate-400 truncate">{rec.verification_note}</div>
-                )}
-
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {rec.email_address && rec.password && (
-                    <>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {rec.email_address && rec.password && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => copyText(`all-${rec.id}`, fullCreds)}
+                          className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 text-xs font-medium text-slate-100 active:scale-[0.98]"
+                        >
+                          {copiedKey === `all-${rec.id}` ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          ) : (
+                            <ClipboardList className="w-3.5 h-3.5" />
+                          )}
+                          {copiedKey === `all-${rec.id}` ? "Copied!" : "Copy All"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenInbox(rec)}
+                          className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3.5 text-xs font-medium text-indigo-300 active:scale-[0.98]"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                          Inbox
+                        </button>
+                      </>
+                    )}
+                    {rec.status !== "completed" && (
                       <button
                         type="button"
-                        onClick={() => copyText(`all-${rec.id}`, fullCreds)}
-                        className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 text-xs font-medium text-slate-100 active:scale-[0.98]"
+                        disabled={busyId === rec.id}
+                        onClick={() => handleProvisionOne(rec.id)}
+                        className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-3 text-xs font-medium text-white active:scale-[0.98]"
                       >
-                        {copiedKey === `all-${rec.id}` ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        ) : (
-                          <ClipboardList className="w-3.5 h-3.5" />
-                        )}
-                        {copiedKey === `all-${rec.id}` ? "Copied!" : "Copy All"}
+                        <RefreshCw className={`w-3.5 h-3.5 ${busyId === rec.id ? "animate-spin" : ""}`} />
+                        {rec.status === "failed" ? "Retry" : "Provision"}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onOpenInbox(rec)}
-                        className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3.5 text-xs font-medium text-indigo-300 active:scale-[0.98]"
-                      >
-                        <Mail className="w-3.5 h-3.5" />
-                        Inbox
-                      </button>
-                    </>
-                  )}
-                  {rec.status !== "completed" && (
+                    )}
                     <button
                       type="button"
                       disabled={busyId === rec.id}
-                      onClick={() => handleProvisionOne(rec.id)}
-                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-3 text-xs font-medium text-white active:scale-[0.98]"
+                      onClick={() => handleDelete(rec.id)}
+                      className="min-h-[40px] w-10 inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-950 text-slate-400 hover:text-rose-400 active:scale-95"
+                      title="Delete record"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${busyId === rec.id ? "animate-spin" : ""}`} />
-                      {rec.status === "failed" ? "Retry" : "Provision"}
+                      <Trash2 className="w-4 h-4" />
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    disabled={busyId === rec.id}
-                    onClick={() => handleDelete(rec.id)}
-                    className="min-h-[40px] w-10 inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-950 text-slate-400 hover:text-rose-400 active:scale-95"
-                    title="Delete record"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })
+              );
+            })}
+          </div>
         )}
       </div>
 
-      {/* Tablet & Desktop Table View (md+) */}
-      <div className="hidden md:block overflow-x-auto">
+      {/* Laptop & Desktop Table View (lg+: 1024px+) */}
+      <div className="hidden lg:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
@@ -424,7 +439,7 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
                           href={rec.sms_inbox_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 mt-0.5 max-w-[180px] truncate"
+                          className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 mt-0.5 max-w-[180px] break-words [overflow-wrap:anywhere]"
                           title={rec.sms_inbox_url}
                         >
                           <ExternalLink className="w-3 h-3 shrink-0" />
@@ -434,10 +449,12 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
                     </td>
 
                     {/* Email Address */}
-                    <td className="py-3 px-4 align-top">
+                    <td className="py-3 px-4 align-top max-w-[300px]">
                       {rec.email_address ? (
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-slate-200 break-all">{rec.email_address}</span>
+                        <div className="flex items-start gap-1.5 min-w-0">
+                          <span className="font-mono text-slate-200 break-words [overflow-wrap:anywhere]">
+                            {rec.email_address}
+                          </span>
                           <button
                             type="button"
                             onClick={() => copyText(`email-${rec.id}`, rec.email_address!)}
@@ -455,7 +472,7 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
                         <span className="text-slate-500 italic">Not provisioned</span>
                       )}
                       {rec.provider && (
-                        <div className="text-[11px] text-slate-500 mt-0.5">{rec.provider}</div>
+                        <div className="text-[11px] text-slate-500 mt-0.5 break-words">{rec.provider}</div>
                       )}
                     </td>
 
@@ -493,11 +510,11 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
                     </td>
 
                     {/* Status */}
-                    <td className="py-3 px-4 align-top">
+                    <td className="py-3 px-4 align-top max-w-[240px]">
                       {renderStatusBadge(rec)}
                       {rec.status === "completed" && rec.verification_note && (
                         <div
-                          className="text-[11px] text-slate-400 mt-1 max-w-[200px] truncate"
+                          className="text-[11px] text-slate-400 mt-1 break-words [overflow-wrap:anywhere]"
                           title={rec.verification_note}
                         >
                           {rec.verification_note}
@@ -505,7 +522,7 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
                       )}
                       {rec.status === "failed" && rec.error_message && (
                         <div
-                          className="text-[11px] text-rose-300/90 mt-1 max-w-[220px] truncate"
+                          className="text-[11px] text-rose-300/90 mt-1 break-words [overflow-wrap:anywhere]"
                           title={rec.error_message}
                         >
                           {rec.error_message}

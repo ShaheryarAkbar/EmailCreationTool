@@ -182,8 +182,8 @@ export const ProvisionPanel: React.FC<ProvisionPanelProps> = ({
         </label>
 
         {selectedProvider && (
-          <div className="flex items-center gap-1.5 text-slate-400">
-            <Info className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+          <div className="flex items-start gap-1.5 text-slate-400 min-w-0 break-words [overflow-wrap:anywhere]">
+            <Info className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
             <span>
               <strong className="text-slate-300">Cost:</strong> {selectedProvider.cost_summary}
             </span>

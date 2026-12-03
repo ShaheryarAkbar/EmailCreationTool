@@ -96,13 +96,13 @@ export const InboxModal: React.FC<InboxModalProps> = ({ record, onClose }) => {
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Back to messages
               </button>
-              <div className="border-b border-slate-800 pb-3">
-                <h4 className="text-base font-semibold text-white">{selected.subject}</h4>
-                <div className="text-xs text-slate-400 mt-1">
+              <div className="border-b border-slate-800 pb-3 min-w-0">
+                <h4 className="text-base font-semibold text-white break-words [overflow-wrap:anywhere]">{selected.subject}</h4>
+                <div className="text-xs text-slate-400 mt-1 break-words [overflow-wrap:anywhere]">
                   From: {selected.from_address} {selected.received_at ? `• ${selected.received_at}` : ""}
                 </div>
               </div>
-              <pre className="whitespace-pre-wrap text-xs text-slate-200 bg-slate-950 border border-slate-800 rounded-lg p-4 max-h-96 overflow-y-auto font-sans">
+              <pre className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs text-slate-200 bg-slate-950 border border-slate-800 rounded-lg p-4 max-h-96 overflow-y-auto font-sans">
                 {selected.text || "(No plain-text body)"}
               </pre>
             </div>
@@ -119,12 +119,12 @@ export const InboxModal: React.FC<InboxModalProps> = ({ record, onClose }) => {
                   onClick={() => openMessage(m.id)}
                   className="w-full text-left px-4 py-3 bg-slate-950/60 hover:bg-slate-800/70 transition"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-white truncate">{m.subject}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-1 min-w-0">
+                    <span className="text-sm font-medium text-white break-words [overflow-wrap:anywhere]">{m.subject}</span>
                     <span className="text-[11px] text-slate-500 shrink-0">{m.received_at || ""}</span>
                   </div>
-                  <div className="text-xs text-indigo-300 mt-0.5">{m.from_address}</div>
-                  {m.intro && <div className="text-xs text-slate-400 truncate mt-1">{m.intro}</div>}
+                  <div className="text-xs text-indigo-300 mt-0.5 break-words [overflow-wrap:anywhere]">{m.from_address}</div>
+                  {m.intro && <div className="text-xs text-slate-400 break-words [overflow-wrap:anywhere] mt-1">{m.intro}</div>}
                 </button>
               ))}
             </div>

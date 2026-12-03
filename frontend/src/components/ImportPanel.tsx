@@ -143,7 +143,7 @@ export const ImportPanel: React.FC<ImportPanelProps> = ({ onImported }) => {
           <div className="text-sm font-medium text-slate-200">
             {busy ? "Parsing and checking duplicates..." : "Drop .TXT or .CSV file here, or click to browse"}
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-400 break-words [overflow-wrap:anywhere]">
             CSV columns: <code className="text-slate-300">phone,sms_inbox_url</code> (URL optional). TXT lines:{" "}
             <code className="text-slate-300">(415) 555-0101</code> or{" "}
             <code className="text-slate-300">+14155550101,https://sms.example.com/inbox/1</code>
@@ -237,7 +237,7 @@ export const ImportPanel: React.FC<ImportPanelProps> = ({ onImported }) => {
             </span>
           </div>
           {summary.issues.length > 0 && (
-            <div className="mt-2 max-h-24 overflow-y-auto space-y-1 text-rose-300/90 border-t border-slate-800 pt-2">
+            <div className="mt-2 max-h-28 overflow-y-auto space-y-1 text-rose-300/90 border-t border-slate-800 pt-2 break-words [overflow-wrap:anywhere]">
               {summary.issues.map((issue, idx) => (
                 <div key={idx}>
                   Line {issue.line}: {issue.reason} (<code className="text-slate-400">{issue.raw}</code>)

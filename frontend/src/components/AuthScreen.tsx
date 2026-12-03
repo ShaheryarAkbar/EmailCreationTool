@@ -70,11 +70,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         </div>
 
         {!backendReachable && (
-          <div className="mb-4 rounded-lg bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 text-xs text-amber-200 space-y-1">
+          <div className="mb-4 rounded-lg bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 text-xs text-amber-200 space-y-1.5 break-words [overflow-wrap:anywhere]">
             <div className="font-semibold">Backend API not connected</div>
-            <div>
-              Start your local Python backend (<code className="text-amber-100">start.bat</code>) or enter your Render Python backend URL below.
-            </div>
+            {isRemoteStaticHost() ? (
+              <div>
+                On a mobile phone or another device, <code className="text-amber-100">127.0.0.1:8000</code> refers to that device itself, not your PC. Enter your live <code className="text-amber-100">https://</code> Python backend URL below (e.g. Render), or run <code className="text-amber-100">start.bat</code> on your PC and open it there.
+              </div>
+            ) : (
+              <div>
+                Start your local Python backend (<code className="text-amber-100">start.bat</code>) or enter your Render Python backend URL below.
+              </div>
+            )}
           </div>
         )}
 
