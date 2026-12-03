@@ -51,14 +51,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-11 w-11 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+    <div className="min-h-[100dvh] bg-slate-950 flex items-center justify-center p-3 sm:p-4">
+      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-5 sm:p-8">
+        <div className="flex items-center gap-3 mb-5 sm:mb-6">
+          <div className="h-11 w-11 shrink-0 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
             {setupRequired ? <ShieldCheck className="w-6 h-6" /> : <Lock className="w-6 h-6" />}
           </div>
-          <div>
-            <h1 className="text-xl font-semibold text-white">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-semibold text-white">
               {setupRequired ? "Initialize Admin Vault" : "Unlock Credential Vault"}
             </h1>
             <p className="text-xs text-slate-400">
@@ -84,18 +84,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               <Server className="w-3.5 h-3.5 text-indigo-400" />
               Backend API URL
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="url"
                 value={apiUrl}
                 onChange={(e) => setApiUrl(e.target.value)}
                 placeholder="https://your-backend.onrender.com"
-                className="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               <button
                 type="button"
                 onClick={handleSaveBackend}
-                className="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 text-xs font-medium text-white"
+                className="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-4 py-2 sm:py-1.5 text-xs font-medium text-white shrink-0"
               >
                 Connect
               </button>
@@ -118,7 +118,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               minLength={3}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="admin"
             />
           </div>
@@ -133,7 +133,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               minLength={setupRequired ? 8 : 1}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="••••••••••••"
             />
           </div>
@@ -147,7 +147,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 minLength={8}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 placeholder="••••••••••••"
               />
             </div>

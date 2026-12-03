@@ -64,19 +64,19 @@ export const ProviderSettingsModal: React.FC<ProviderSettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <Server className="w-5 h-5 text-indigo-400" />
-            <h3 className="text-base font-semibold text-white">{provider.name}</h3>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-slate-800 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Server className="w-5 h-5 text-indigo-400 shrink-0" />
+            <h3 className="text-sm sm:text-base font-semibold text-white truncate">{provider.name}</h3>
           </div>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-white">
+          <button type="button" onClick={onClose} className="p-2 -mr-2 text-slate-400 hover:text-white">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <form onSubmit={handleSave} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 pb-safe">
           <div className="rounded-lg bg-slate-950 border border-slate-800 p-3 text-xs space-y-1">
             <div className="text-slate-300">{provider.description}</div>
             <div className="text-emerald-300">
@@ -106,7 +106,7 @@ export const ProviderSettingsModal: React.FC<ProviderSettingsModalProps> = ({
                 <select
                   value={String(values[field.key] ?? "")}
                   onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
-                  className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-white"
                 >
                   {(field.options || []).map((opt) => (
                     <option key={opt} value={opt}>
@@ -126,7 +126,7 @@ export const ProviderSettingsModal: React.FC<ProviderSettingsModalProps> = ({
                     })
                   }
                   placeholder={field.placeholder}
-                  className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               )}
             </div>
@@ -149,12 +149,12 @@ export const ProviderSettingsModal: React.FC<ProviderSettingsModalProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-3 border-t border-slate-800">
             <button
               type="button"
               onClick={handleTest}
               disabled={testing}
-              className="rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-4 py-2 text-xs font-medium text-white transition"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[36px] rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-4 py-2 text-xs font-medium text-white transition"
             >
               {testing ? "Testing..." : "Test Connection"}
             </button>
@@ -162,7 +162,7 @@ export const ProviderSettingsModal: React.FC<ProviderSettingsModalProps> = ({
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-medium text-white transition"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-[36px] rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-medium text-white transition"
               >
                 {saving ? "Saving..." : "Save Encrypted Settings"}
               </button>

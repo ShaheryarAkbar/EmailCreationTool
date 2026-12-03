@@ -70,19 +70,19 @@ export const ImportPanel: React.FC<ImportPanelProps> = ({ onImported }) => {
   };
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div>
           <h2 className="text-base font-semibold text-white">1. USA Phone Number Input</h2>
           <p className="text-xs text-slate-400">
             Supports 100+ USA numbers, optional SMS inbox URLs, and automatic duplicate detection.
           </p>
         </div>
-        <div className="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-1">
+        <div className="grid grid-cols-3 sm:inline-flex rounded-lg bg-slate-950 border border-slate-800 p-1 w-full sm:w-auto">
           {[
-            { id: "upload", label: "Upload TXT / CSV", icon: Upload },
-            { id: "manual", label: "Manual Entry", icon: Plus },
-            { id: "paste", label: "Bulk Paste", icon: FileText },
+            { id: "upload", label: "Upload TXT / CSV", shortLabel: "Upload", icon: Upload },
+            { id: "manual", label: "Manual Entry", shortLabel: "Manual", icon: Plus },
+            { id: "paste", label: "Bulk Paste", shortLabel: "Paste", icon: FileText },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -93,14 +93,15 @@ export const ImportPanel: React.FC<ImportPanelProps> = ({ onImported }) => {
                   setTab(item.id as typeof tab);
                   setMessage(null);
                 }}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                className={`flex items-center justify-center gap-1.5 rounded-md px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-medium transition ${
                   tab === item.id
                     ? "bg-indigo-600 text-white"
                     : "text-slate-400 hover:text-slate-200"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                {item.label}
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="sm:hidden">{item.shortLabel}</span>
+                <span className="hidden sm:inline">{item.label}</span>
               </button>
             );
           })}
@@ -151,33 +152,33 @@ export const ImportPanel: React.FC<ImportPanelProps> = ({ onImported }) => {
       )}
 
       {tab === "manual" && (
-        <form onSubmit={handleManualSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-4">
+        <form onSubmit={handleManualSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div className="lg:col-span-4">
             <label className="block text-xs text-slate-400 mb-1">USA Phone Number *</label>
             <input
-              type="text"
+              type="tel"
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+1 (415) 555-0199"
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
-          <div className="md:col-span-6">
+          <div className="lg:col-span-6">
             <label className="block text-xs text-slate-400 mb-1">Optional SMS Inbox URL</label>
             <input
               type="url"
               value={smsUrl}
               onChange={(e) => setSmsUrl(e.target.value)}
               placeholder="https://sms-gateway.local/inbox/4155550199"
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
-          <div className="md:col-span-2 flex items-end">
+          <div className="sm:col-span-2 lg:col-span-2 flex items-end">
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-4 py-2 text-sm font-medium text-white transition"
+              className="w-full min-h-[44px] sm:min-h-[38px] rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-4 py-2 text-sm font-medium text-white transition active:scale-[0.99]"
             >
               {busy ? "Adding..." : "Add Number"}
             </button>
@@ -192,13 +193,13 @@ export const ImportPanel: React.FC<ImportPanelProps> = ({ onImported }) => {
             value={pasteText}
             onChange={(e) => setPasteText(e.target.value)}
             placeholder={"+14155550101\n(212) 555-0142,https://sms.example.com/2125550142\n310-555-0188"}
-            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-base sm:text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={busy || !pasteText.trim()}
-              className="rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-4 py-2 text-sm font-medium text-white transition"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-4 py-2 text-sm font-medium text-white transition"
             >
               {busy ? "Importing..." : "Import Pasted Numbers"}
             </button>

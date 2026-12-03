@@ -35,6 +35,13 @@ interface RecordsTableProps {
   onOpenInbox: (record: PhoneEmailRecord) => void;
 }
 
+const STATUS_PILLS = [
+  { id: "all", label: "All" },
+  { id: "completed", label: "Completed" },
+  { id: "failed", label: "Failed" },
+  { id: "pending", label: "Pending" },
+];
+
 export const RecordsTable: React.FC<RecordsTableProps> = ({
   records,
   totalFiltered,
@@ -105,73 +112,286 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
     }
   };
 
+  const renderStatusBadge = (rec: PhoneEmailRecord) => {
+    if (rec.status === "completed") {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+          <CheckCircle2 className="w-3 h-3" />
+          Completed
+        </span>
+      );
+    }
+    if (rec.status === "failed") {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 border border-rose-500/30 px-2.5 py-0.5 text-[11px] font-medium text-rose-300">
+          <AlertTriangle className="w-3 h-3" />
+          Failed
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
+        <Clock className="w-3 h-3" />
+        {rec.status === "provisioning" ? "Provisioning..." : "Pending"}
+      </span>
+    );
+  };
+
+  const buildFullCreds = (rec: PhoneEmailRecord) =>
+    [
+      `Number: ${rec.phone_number}`,
+      `Email: ${rec.email_address || ""}`,
+      `Password: ${rec.password || ""}`,
+      rec.sms_inbox_url ? `SMS Inbox: ${rec.sms_inbox_url}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
   const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
 
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-900/80 overflow-hidden">
       {/* Toolbar */}
-      <div className="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search phone, email, SMS URL, or error..."
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
+      <div className="p-3.5 sm:p-4 border-b border-slate-800 space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+            <div className="relative flex-1 lg:max-w-sm">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Search phone, email, SMS URL..."
+                className="w-full rounded-lg bg-slate-950 border border-slate-700 pl-9 pr-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 sm:flex items-center gap-2">
+              <select
+                value={statusFilter}
+                onChange={(e) => onStatusFilterChange(e.target.value)}
+                className="hidden sm:block rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-200"
+              >
+                <option value="all">All Statuses</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+                <option value="pending">Pending</option>
+                <option value="provisioning">Provisioning</option>
+              </select>
+
+              <select
+                value={providerFilter}
+                onChange={(e) => onProviderFilterChange(e.target.value)}
+                className="col-span-2 sm:col-span-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-base sm:text-xs text-slate-200"
+              >
+                <option value="all">All Providers</option>
+                <option value="mail_tm">Mail.tm</option>
+                <option value="mail_gw">Mail.gw</option>
+                <option value="stalwart">Stalwart</option>
+                <option value="mailcow">Mailcow</option>
+              </select>
+            </div>
           </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => onStatusFilterChange(e.target.value)}
-            className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-200"
-          >
-            <option value="all">All Statuses</option>
-            <option value="completed">Completed</option>
-            <option value="failed">Failed</option>
-            <option value="pending">Pending</option>
-            <option value="provisioning">Provisioning</option>
-          </select>
-
-          <select
-            value={providerFilter}
-            onChange={(e) => onProviderFilterChange(e.target.value)}
-            className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-200"
-          >
-            <option value="all">All Providers</option>
-            <option value="mail_tm">Mail.tm</option>
-            <option value="mail_gw">Mail.gw</option>
-            <option value="stalwart">Stalwart</option>
-            <option value="mailcow">Mailcow</option>
-          </select>
+          <div className="grid grid-cols-2 sm:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleExport("csv")}
+              disabled={exporting !== null}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2.5 sm:py-2 text-xs font-medium text-slate-200 transition"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {exporting === "csv" ? "Exporting..." : "Export CSV"}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleExport("xlsx")}
+              disabled={exporting !== null}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/15 hover:bg-indigo-500/25 px-3 py-2.5 sm:py-2 text-xs font-medium text-indigo-200 transition"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {exporting === "xlsx" ? "Exporting..." : "Export Excel"}
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleExport("csv")}
-            disabled={exporting !== null}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-medium text-slate-200 transition"
-          >
-            <Download className="w-3.5 h-3.5" />
-            {exporting === "csv" ? "Exporting..." : "Export CSV"}
-          </button>
-          <button
-            type="button"
-            onClick={() => handleExport("xlsx")}
-            disabled={exporting !== null}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/15 hover:bg-indigo-500/25 px-3 py-2 text-xs font-medium text-indigo-200 transition"
-          >
-            <Download className="w-3.5 h-3.5" />
-            {exporting === "xlsx" ? "Exporting..." : "Export Excel"}
-          </button>
+        {/* Mobile scrollable filter pills */}
+        <div className="flex sm:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          {STATUS_PILLS.map((pill) => (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => onStatusFilterChange(pill.id)}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium border transition ${
+                statusFilter === pill.id
+                  ? "bg-indigo-600 border-indigo-500 text-white"
+                  : "bg-slate-950 border-slate-800 text-slate-400"
+              }`}
+            >
+              {pill.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
+      {/* Mobile & Small-Tablet Native Card View (< md) */}
+      <div className="md:hidden divide-y divide-slate-800/80">
+        {records.length === 0 ? (
+          <div className="py-12 px-4 text-center text-sm text-slate-400">
+            No records match your filters. Tap <strong>Add</strong> below to upload a TXT/CSV or enter a USA number.
+          </div>
+        ) : (
+          records.map((rec) => {
+            const revealed = Boolean(revealedIds[rec.id]);
+            const fullCreds = buildFullCreds(rec);
+
+            return (
+              <div key={rec.id} className="p-4 space-y-3 bg-slate-900/40">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-mono text-sm font-semibold text-white">{rec.phone_number}</div>
+                    <div className="flex flex-wrap items-center gap-2 mt-1">
+                      {rec.provider && <span className="text-[11px] text-slate-500">{rec.provider}</span>}
+                      {rec.sms_inbox_url && (
+                        <a
+                          href={rec.sms_inbox_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          SMS Inbox
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                  {renderStatusBadge(rec)}
+                </div>
+
+                {rec.email_address ? (
+                  <div className="space-y-2 rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-500">Email Address</div>
+                        <div className="font-mono text-xs text-slate-100 break-all">{rec.email_address}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyText(`email-${rec.id}`, rec.email_address!)}
+                        className="shrink-0 h-9 w-9 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95"
+                        title="Copy email"
+                      >
+                        {copiedKey === `email-${rec.id}` ? (
+                          <Check className="w-4 h-4 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+
+                    {rec.password && (
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                        <div className="min-w-0">
+                          <div className="text-[10px] uppercase tracking-wider text-slate-500">Password</div>
+                          <div className="font-mono text-xs text-slate-100 break-all">
+                            {revealed ? rec.password : "••••••••••••••"}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => toggleReveal(rec.id)}
+                            className="h-9 w-9 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95"
+                            title={revealed ? "Hide password" : "Reveal password"}
+                          >
+                            {revealed ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => copyText(`pw-${rec.id}`, rec.password!)}
+                            className="h-9 w-9 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95"
+                            title="Copy password"
+                          >
+                            {copiedKey === `pw-${rec.id}` ? (
+                              <Check className="w-4 h-4 text-emerald-400" />
+                            ) : (
+                              <Copy className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="rounded-lg bg-slate-950/50 border border-slate-800/70 px-3 py-2 text-xs text-slate-500 italic">
+                    Mailbox not provisioned yet
+                  </div>
+                )}
+
+                {rec.error_message && (
+                  <div className="rounded-lg bg-rose-500/10 border border-rose-500/20 px-3 py-2 text-[11px] text-rose-300 break-words">
+                    {rec.error_message}
+                  </div>
+                )}
+
+                {rec.verification_note && rec.status === "completed" && (
+                  <div className="text-[11px] text-slate-400 truncate">{rec.verification_note}</div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {rec.email_address && rec.password && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => copyText(`all-${rec.id}`, fullCreds)}
+                        className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 text-xs font-medium text-slate-100 active:scale-[0.98]"
+                      >
+                        {copiedKey === `all-${rec.id}` ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : (
+                          <ClipboardList className="w-3.5 h-3.5" />
+                        )}
+                        {copiedKey === `all-${rec.id}` ? "Copied!" : "Copy All"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenInbox(rec)}
+                        className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3.5 text-xs font-medium text-indigo-300 active:scale-[0.98]"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        Inbox
+                      </button>
+                    </>
+                  )}
+                  {rec.status !== "completed" && (
+                    <button
+                      type="button"
+                      disabled={busyId === rec.id}
+                      onClick={() => handleProvisionOne(rec.id)}
+                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-3 text-xs font-medium text-white active:scale-[0.98]"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${busyId === rec.id ? "animate-spin" : ""}`} />
+                      {rec.status === "failed" ? "Retry" : "Provision"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={busyId === rec.id}
+                    onClick={() => handleDelete(rec.id)}
+                    className="min-h-[40px] w-10 inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-950 text-slate-400 hover:text-rose-400 active:scale-95"
+                    title="Delete record"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Tablet & Desktop Table View (md+) */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
@@ -192,26 +412,19 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
             ) : (
               records.map((rec) => {
                 const revealed = Boolean(revealedIds[rec.id]);
-                const fullCreds = [
-                  `Number: ${rec.phone_number}`,
-                  `Email: ${rec.email_address || ""}`,
-                  `Password: ${rec.password || ""}`,
-                  rec.sms_inbox_url ? `SMS Inbox: ${rec.sms_inbox_url}` : "",
-                ]
-                  .filter(Boolean)
-                  .join("\n");
+                const fullCreds = buildFullCreds(rec);
 
                 return (
                   <tr key={rec.id} className="hover:bg-slate-800/30 transition">
                     {/* Number */}
-                    <td className="py-3 px-4 align-top">
+                    <td className="py-3 px-4 align-top whitespace-nowrap">
                       <div className="font-mono font-medium text-white">{rec.phone_number}</div>
                       {rec.sms_inbox_url && (
                         <a
                           href={rec.sms_inbox_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 mt-0.5 max-w-[220px] truncate"
+                          className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 mt-0.5 max-w-[180px] truncate"
                           title={rec.sms_inbox_url}
                         >
                           <ExternalLink className="w-3 h-3 shrink-0" />
@@ -224,11 +437,11 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
                     <td className="py-3 px-4 align-top">
                       {rec.email_address ? (
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-slate-200">{rec.email_address}</span>
+                          <span className="font-mono text-slate-200 break-all">{rec.email_address}</span>
                           <button
                             type="button"
                             onClick={() => copyText(`email-${rec.id}`, rec.email_address!)}
-                            className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white"
+                            className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white shrink-0"
                             title="Copy email address"
                           >
                             {copiedKey === `email-${rec.id}` ? (
@@ -247,7 +460,7 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
                     </td>
 
                     {/* Password */}
-                    <td className="py-3 px-4 align-top">
+                    <td className="py-3 px-4 align-top whitespace-nowrap">
                       {rec.password ? (
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono text-slate-200">
@@ -281,42 +494,27 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
 
                     {/* Status */}
                     <td className="py-3 px-4 align-top">
-                      {rec.status === "completed" && (
-                        <div>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
-                            <CheckCircle2 className="w-3 h-3" />
-                            Completed
-                          </span>
-                          {rec.verification_note && (
-                            <div className="text-[11px] text-slate-400 mt-1 max-w-[220px] truncate" title={rec.verification_note}>
-                              {rec.verification_note}
-                            </div>
-                          )}
+                      {renderStatusBadge(rec)}
+                      {rec.status === "completed" && rec.verification_note && (
+                        <div
+                          className="text-[11px] text-slate-400 mt-1 max-w-[200px] truncate"
+                          title={rec.verification_note}
+                        >
+                          {rec.verification_note}
                         </div>
                       )}
-                      {rec.status === "failed" && (
-                        <div>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 border border-rose-500/30 px-2.5 py-0.5 text-[11px] font-medium text-rose-300">
-                            <AlertTriangle className="w-3 h-3" />
-                            Failed
-                          </span>
-                          {rec.error_message && (
-                            <div className="text-[11px] text-rose-300/90 mt-1 max-w-[240px] truncate" title={rec.error_message}>
-                              {rec.error_message}
-                            </div>
-                          )}
+                      {rec.status === "failed" && rec.error_message && (
+                        <div
+                          className="text-[11px] text-rose-300/90 mt-1 max-w-[220px] truncate"
+                          title={rec.error_message}
+                        >
+                          {rec.error_message}
                         </div>
-                      )}
-                      {(rec.status === "pending" || rec.status === "provisioning") && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
-                          <Clock className="w-3 h-3" />
-                          {rec.status === "provisioning" ? "Provisioning..." : "Pending"}
-                        </span>
                       )}
                     </td>
 
                     {/* Actions */}
-                    <td className="py-3 px-4 align-top text-right">
+                    <td className="py-3 px-4 align-top text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         {rec.email_address && rec.password && (
                           <>
@@ -375,16 +573,16 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
       </div>
 
       {/* Pagination */}
-      <div className="px-4 py-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+      <div className="px-4 py-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
         <span>
           Showing {records.length} of {totalFiltered} matching records
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
           <button
             type="button"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            className="rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 px-2.5 py-1 text-slate-200"
+            className="rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 px-3 py-1.5 sm:py-1 text-slate-200"
           >
             Previous
           </button>
@@ -395,7 +593,7 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
             type="button"
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
-            className="rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 px-2.5 py-1 text-slate-200"
+            className="rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 px-3 py-1.5 sm:py-1 text-slate-200"
           >
             Next
           </button>
